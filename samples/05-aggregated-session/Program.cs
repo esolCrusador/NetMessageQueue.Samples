@@ -126,7 +126,7 @@ namespace MessageQueue.Samples.Sample05
                 var expireHandler = new ExpireDraftHandler(expireReceived);
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();
@@ -158,7 +158,13 @@ namespace MessageQueue.Samples.Sample05
                     await session.FlushMessages();
                 }
 
-                await PumpUntilAsync(consumer, () => batchHandler.Received && heartbeatHandler.Received && expireHandler.Received);
+                // The flush published three messages (the ExpireDraft command, the
+                // Heartbeat event and the folded batch) to three different queues, so
+                // they may be handled in any order. Drain exactly those three — each
+                // drain only completes once its message was handled — then check state.
+                await HandleNextConfirmedAsync(consumer);
+                await HandleNextConfirmedAsync(consumer);
+                await HandleNextConfirmedAsync(consumer);
 
                 // Deterministic assembly: report in a fixed order regardless of delivery order.
                 lines.AddRange(expireReceived);
@@ -197,21 +203,14 @@ namespace MessageQueue.Samples.Sample05
                 .Build();
         }
 
-        private static async Task PumpUntilAsync(IMessageConsumer consumer, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            // Each TryHandleNext gets a short token: on RabbitMQ it only completes when a
-            // message is handled successfully, so a failed delivery would otherwise burn
-            // the whole timeout budget in a single call.
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumer.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected message was not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }

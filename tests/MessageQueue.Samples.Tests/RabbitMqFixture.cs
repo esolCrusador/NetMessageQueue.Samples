@@ -26,7 +26,6 @@ namespace MessageQueue.Samples.Tests
         public async Task InitializeAsync()
         {
             await _container.StartAsync();
-
             var factory = new ConnectionFactory
             {
                 Uri = new Uri(_container.GetConnectionString())

@@ -72,16 +72,15 @@ namespace MessageQueue.Samples.Sample04
 
                 await using var providerA = await CreateInstanceProviderAsync(connection, "instance-a", handlerA);
                 await using var providerB = await CreateInstanceProviderAsync(connection, "instance-b", handlerB);
-
                 var consumerA = providerA.GetRequiredService<IMessageConsumer>();
                 var consumerB = providerB.GetRequiredService<IMessageConsumer>();
                 var queue = providerA.GetRequiredService<IMessageQueue>();
 
                 lines.Add("Sending broadcast command RefreshPrice(ACME, 12.50) to RabbitMQ");
                 await queue.SendCommand(new RefreshPrice("ACME", 12.50m));
-
-                await PumpBothAsync(consumerA, consumerB, () => handlerA.Handled && handlerB.Handled);
-
+                // Confirm handling on each instance before reading their state.
+                await HandleNextConfirmedAsync(consumerA);
+                await HandleNextConfirmedAsync(consumerB);
                 foreach (var line in receivedByA)
                     lines.Add($"Instance A {line}");
                 foreach (var line in receivedByB)
@@ -102,7 +101,7 @@ namespace MessageQueue.Samples.Sample04
             RefreshPriceHandler handler)
         {
             var services = new ServiceCollection();
-            services.AddLogging();
+            services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
             services.AddSingleton<IConfiguration>(CreateConfiguration(connection, instanceId));
             services.SuppressContinuousPolling();
             services.AddMessageQueue();
@@ -137,19 +136,14 @@ namespace MessageQueue.Samples.Sample04
                 .Build();
         }
 
-        private static async Task PumpBothAsync(IMessageConsumer consumerA, IMessageConsumer consumerB, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumerA.TryHandleNext(attempt.Token);
-                await consumerB.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected messages were not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }

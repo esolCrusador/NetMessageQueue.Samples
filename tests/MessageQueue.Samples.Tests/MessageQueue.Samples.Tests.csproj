@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="8.10.0" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
     <PackageReference Include="Testcontainers.RabbitMq" Version="4.15.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -26,7 +25,9 @@
     <ProjectReference Include="..\..\samples\05-aggregated-session\Sample05.csproj" />
     <ProjectReference Include="..\..\samples\06-session-flush-on-persist\Sample06.csproj" />
     <ProjectReference Include="..\..\samples\07-testing-with-fakes\Sample07.csproj" />
-    <PackageReference Include="NetMessageQueue.Testing" Version="2.2.1" />
+    <ProjectReference Include="..\..\samples\08-webshop-reporting\Sample08.csproj" />
+    <PackageReference Include="NetMessageQueue.Testing" Version="2.2.2" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
 </Project>

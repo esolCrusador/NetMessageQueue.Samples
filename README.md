@@ -4,7 +4,7 @@ Runnable samples for [NetMessageQueue](https://github.com/esolCrusador/MessageQu
 
 Every sample is a self-contained console program: running it with no arguments executes the whole demo and prints its output. Broker-backed samples start their own RabbitMQ container via Testcontainers, so the only prerequisites are the .NET 10 SDK and Docker.
 
-> **Current state:** samples reference the published NuGet packages pinned to version 2.2.1 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/MessageQueue) first; this repo then bumps the pinned version.
+> **Current state:** samples reference the published NuGet packages pinned to version 2.2.2 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/MessageQueue) first; this repo then bumps the pinned version.
 
 ## Samples
 
@@ -17,6 +17,7 @@ Every sample is a self-contained console program: running it with no arguments e
 | [05-aggregated-session](samples/05-aggregated-session) | `IMessageQueueSession`: accumulate, aggregate, flush once |
 | [06-session-flush-on-persist](samples/06-session-flush-on-persist) | Flush-on-commit: publish atomically with persistence, nothing on abort |
 | [07-testing-with-fakes](samples/07-testing-with-fakes) | Testing the same handler through the in-memory fake (`NetMessageQueue.Testing`) |
+| [08-webshop-reporting](samples/08-webshop-reporting) | ASP.NET Core shop: orders publish events, a reporting service aggregates them with a session into a report |
 
 Each sample folder has its own README with the expected output.
 

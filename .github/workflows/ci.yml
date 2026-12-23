@@ -9,9 +9,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
@@ -22,5 +27,8 @@ jobs:
       - name: Build
         run: dotnet build samples.slnx -c Release
 
+      - name: Fast tests (fake, no Docker)
+        run: dotnet test tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj -c Release --no-build --filter "Category=Fast"
+
       - name: Slow tests (Testcontainers)
-        run: dotnet test tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj -c Release --no-build --filter "Category=Slow"
+        run: dotnet test tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj -c Release --no-build --filter "Category=Slow" --logger "console;verbosity=detailed"

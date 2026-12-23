@@ -80,7 +80,7 @@ namespace MessageQueue.Samples.Sample06
                 var handler = new InterviewStepBatchHandler(Log);
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();
@@ -109,7 +109,7 @@ namespace MessageQueue.Samples.Sample06
                     await session.FlushMessages();
                 }
 
-                await PumpUntilAsync(consumer, () => handler.Received);
+                await HandleNextConfirmedAsync(consumer);
 
                 // Abort path: accumulate, fail validation, clear instead of flushing.
                 await using (var scope = provider.CreateAsyncScope())
@@ -124,11 +124,13 @@ namespace MessageQueue.Samples.Sample06
                     await session.FlushMessages();
                 }
 
-                // Give any (unexpected) delivery a chance to arrive, then verify nothing came.
-                for (var i = 0; i < 5; i++)
+                // Confirm nothing was published: a single short-token drain must time
+                // out without handling anything (worst case ~2s), and the handler
+                // state checked below must be unchanged.
+                using (var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2)))
                 {
-                    await consumer.TryHandleNext(default);
-                    await Task.Delay(100);
+                    if (await consumer.TryHandleNext(attempt.Token))
+                        throw new InvalidOperationException("The aborted unit of work unexpectedly published a message.");
                 }
 
                 Log("Nothing persisted and nothing published for the aborted unit of work");
@@ -166,21 +168,14 @@ namespace MessageQueue.Samples.Sample06
                 .Build();
         }
 
-        private static async Task PumpUntilAsync(IMessageConsumer consumer, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            // Each TryHandleNext gets a short token: on RabbitMQ it only completes when a
-            // message is handled successfully, so a failed delivery would otherwise burn
-            // the whole timeout budget in a single call.
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumer.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected message was not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }

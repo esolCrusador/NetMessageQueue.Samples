@@ -1,6 +1,13 @@
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.Extensions.DependencyInjection;
 using NetMessageQueue.Testing;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Threading.Tasks;
 using Xunit;
 using Sample01Program = MessageQueue.Samples.Sample01.Program;
@@ -10,6 +17,7 @@ using Sample04Program = MessageQueue.Samples.Sample04.Program;
 using Sample05Program = MessageQueue.Samples.Sample05.Program;
 using Sample06Program = MessageQueue.Samples.Sample06.Program;
 using Sample07Program = MessageQueue.Samples.Sample07.Program;
+using Sample08Program = MessageQueue.Samples.Sample08.Program;
 
 namespace MessageQueue.Samples.Tests
 {
@@ -117,23 +125,61 @@ namespace MessageQueue.Samples.Tests
                 "Handler received event: OrderCreated(123)");
         }
 
-        // The same handler class as the RabbitMQ sample above, driven through the
-        // in-memory fake from NetMessageQueue.Testing — no broker involved.
+        // Hosts the ASP.NET Core shop, places orders over HTTP, then flushes the
+        // reporting session via the API — the folded batch produces the report line.
         [Fact]
-        public async Task Sample07_FakeTest()
+        public async Task Sample08_WebShopReporting()
         {
-            var received = new List<string>();
-            var handler = new MessageQueue.Samples.Sample07.OrderCreatedHandler(received.Add);
+            var lines = await Sample08Program.RunDemo(
+                new MessageQueue.Samples.Sample08.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
-            var fake = new FakeMessageQueue(automaticPolling: false);
-            fake.AddEventHandler(handler);
+            lines.Should().Equal(
+                "Order #1: 2 x Widget = $20.00",
+                "Order #2: 1 x Gadget = $25.00",
+                "Order #3: 1 x Widget = $10.00",
+                "Report: 3 orders, $55.00 total (3 x Widget, 1 x Gadget)");
+        }
 
-            await fake.SendEvent(new MessageQueue.Samples.Sample07.OrderCreated("123"));
-            var handled = await fake.TryHandleNext();
-            await fake.DisposeAsync();
+        // The reporting buffer with exactly one order: a session flush would
+        // republish the single event as-is (no folding — see MessageQueueSession),
+        // so the buffer sends the one-element batch directly. This pins that case.
+        [Fact]
+        public async Task Sample08_SingleOrderReport()
+        {
+            await using var app = Sample08Program.CreateApp(
+                new MessageQueue.Samples.Sample08.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"),
+                _ => { });
+            await app.StartAsync();
+            try
+            {
+                var address = app.Services.GetRequiredService<IServer>()
+                    .Features.Get<IServerAddressesFeature>()!.Addresses.First();
+                var buffer = app.Services.GetRequiredService<MessageQueue.Samples.Sample08.ReportingBuffer>();
+                var store = app.Services.GetRequiredService<MessageQueue.Samples.Sample08.ReportStore>();
+                using var http = new HttpClient { BaseAddress = new Uri(address) };
 
-            handled.Should().BeTrue();
-            received.Should().Equal("Handler received event: OrderCreated(123)");
+                using var orderResponse = await http.PostAsJsonAsync("/api/orders",
+                    new MessageQueue.Samples.Sample08.PlaceOrderRequest("gadget", 1));
+                orderResponse.EnsureSuccessStatusCode();
+
+                var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
+                while (buffer.Count == 0 && DateTimeOffset.UtcNow < deadline)
+                    await Task.Delay(50);
+                buffer.Count.Should().Be(1);
+
+                using var flushResponse = await http.PostAsync("/api/report/generate", null);
+                flushResponse.EnsureSuccessStatusCode();
+
+                deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
+                while (!store.Get().Ready && DateTimeOffset.UtcNow < deadline)
+                    await Task.Delay(50);
+
+                store.Get().Text.Should().Be("Report: 1 orders, $25.00 total (1 x Gadget)");
+            }
+            finally
+            {
+                await app.StopAsync();
+            }
         }
     }
 }

@@ -80,7 +80,7 @@ namespace MessageQueue.Samples.Sample01
                 }
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();
@@ -93,18 +93,15 @@ namespace MessageQueue.Samples.Sample01
                 var consumer = provider.GetRequiredService<IMessageConsumer>();
                 await consumer.Initialize(default);
 
-                var orderHandler = provider.GetRequiredService<OrderCreatedHandler>();
-                var placeOrderHandler = provider.GetRequiredService<PlaceOrderHandler>();
-
                 var queue = provider.GetRequiredService<IMessageQueue>();
 
                 Log("Sending event OrderCreated(123) to RabbitMQ");
                 await queue.SendEvent(new OrderCreated("123"));
-                await PumpUntilAsync(consumer, () => orderHandler.Received);
+                await HandleNextConfirmedAsync(consumer);
 
                 Log("Sending command PlaceOrder(123, qty=2) to RabbitMQ");
                 await queue.SendCommand(new PlaceOrder("123", 2));
-                await PumpUntilAsync(consumer, () => placeOrderHandler.Received);
+                await HandleNextConfirmedAsync(consumer);
 
                 return lines;
             }
@@ -138,21 +135,14 @@ namespace MessageQueue.Samples.Sample01
                 .Build();
         }
 
-        private static async Task PumpUntilAsync(IMessageConsumer consumer, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            // Each TryHandleNext gets a short token: on RabbitMQ it only completes when a
-            // message is handled successfully, so a failed delivery would otherwise burn
-            // the whole timeout budget in a single call.
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumer.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected message was not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }
