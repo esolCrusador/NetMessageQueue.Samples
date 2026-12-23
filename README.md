@@ -4,7 +4,7 @@ Runnable samples for [NetMessageQueue](https://github.com/esolCrusador/MessageQu
 
 Every sample is a self-contained console program: running it with no arguments executes the whole demo and prints its output. Broker-backed samples start their own RabbitMQ container via Testcontainers, so the only prerequisites are the .NET 10 SDK and Docker.
 
-> **Current state:** samples reference the library by project reference from the sibling `MessageQueue` repo (clone it next to this repo as `../MessageQueue`). Once version 2.2.1 is published, samples switch to the pinned NuGet packages (`NetMessageQueue.RabbitMQ`, and `NetMessageQueue.Testing` for the tests project).
+> **Current state:** samples reference the published NuGet packages pinned to version 2.2.1 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/MessageQueue) first; this repo then bumps the pinned version.
 
 ## Samples
 

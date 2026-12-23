@@ -4,14 +4,14 @@ Runnable samples for the NetMessageQueue library (sibling repo: `D:\Public\Messa
 
 ## Current phase
 
-Samples reference the library by **ProjectReference** to the sibling repo
-(`..\..\..\MessageQueue\NetMessageQueue.<X>\...`): the RabbitMQ bundle sources
-(Abstractions + Core + RabbitMQ projects) for the samples, plus
-`NetMessageQueue.Testing` for the tests project. They switch to pinned NuGet
-`PackageReference` (`NetMessageQueue.RabbitMQ` 2.2.1 for samples,
-`NetMessageQueue.Testing` 2.2.1 for tests) only after the library is published —
-never commit a samples version that is not published yet. The library repo owns
-history and versioning.
+Samples reference the published NuGet packages, pinned to an exact version:
+`NetMessageQueue.RabbitMQ` 2.2.1 for the samples, `NetMessageQueue.Testing`
+2.2.1 for the tests project (Testing depends on the bundle, so all assemblies
+flow transitively). **Publish first, then bump**: never commit a samples change
+that references a version not yet on nuget.org — versioning and history are
+owned by the library repo, and a published version can never be replaced, only
+unlisted. This repo builds standalone; no sibling clone of the library is
+needed.
 
 Published packages are exactly two: `NetMessageQueue.RabbitMQ` (bundle containing
 the Abstractions, Core and RabbitMQ assemblies) and `NetMessageQueue.Testing`

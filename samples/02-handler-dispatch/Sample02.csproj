@@ -9,9 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageReference Include="Testcontainers.RabbitMq" Version="4.15.0" />
-    <ProjectReference Include="..\..\..\MessageQueue\NetMessageQueue.Abstractions\NetMessageQueue.Abstractions.csproj" />
-    <ProjectReference Include="..\..\..\MessageQueue\NetMessageQueue\NetMessageQueue.csproj" />
-    <ProjectReference Include="..\..\..\MessageQueue\NetMessageQueue.RabbitMQ\NetMessageQueue.RabbitMQ.csproj" />
+    <PackageReference Include="NetMessageQueue.RabbitMQ" Version="2.2.1" />
   </ItemGroup>
 
 </Project>

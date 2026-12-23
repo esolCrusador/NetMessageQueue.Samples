@@ -26,7 +26,7 @@
     <ProjectReference Include="..\..\samples\05-aggregated-session\Sample05.csproj" />
     <ProjectReference Include="..\..\samples\06-session-flush-on-persist\Sample06.csproj" />
     <ProjectReference Include="..\..\samples\07-testing-with-fakes\Sample07.csproj" />
-    <ProjectReference Include="..\..\..\MessageQueue\NetMessageQueue.Testing\NetMessageQueue.Testing.csproj" />
+    <PackageReference Include="NetMessageQueue.Testing" Version="2.2.1" />
   </ItemGroup>
 
 </Project>
