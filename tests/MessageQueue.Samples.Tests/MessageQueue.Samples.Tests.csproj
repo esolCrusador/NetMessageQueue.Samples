@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" Version="8.10.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
+    <PackageReference Include="Testcontainers.RabbitMq" Version="4.15.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\samples\01-minimal-rabbitmq\Sample01.csproj" />
+    <ProjectReference Include="..\..\samples\02-handler-dispatch\Sample02.csproj" />
+    <ProjectReference Include="..\..\samples\03-failure-retry-deadletter\Sample03.csproj" />
+    <ProjectReference Include="..\..\samples\04-broadcast\Sample04.csproj" />
+    <ProjectReference Include="..\..\samples\05-aggregated-session\Sample05.csproj" />
+    <ProjectReference Include="..\..\samples\06-session-flush-on-persist\Sample06.csproj" />
+    <ProjectReference Include="..\..\samples\07-testing-with-fakes\Sample07.csproj" />
+    <ProjectReference Include="..\..\..\MessageQueue\NetMessageQueue.Testing\NetMessageQueue.Testing.csproj" />
+  </ItemGroup>
+
+</Project>
