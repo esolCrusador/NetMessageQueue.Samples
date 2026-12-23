@@ -6,5 +6,6 @@
   <Project Path="samples/05-aggregated-session/Sample05.csproj" />
   <Project Path="samples/06-session-flush-on-persist/Sample06.csproj" />
   <Project Path="samples/07-testing-with-fakes/Sample07.csproj" />
+  <Project Path="samples/08-webshop-reporting/Sample08.csproj" />
   <Project Path="tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj" />
 </Solution>

@@ -17,6 +17,7 @@ Every sample is a self-contained console program: running it with no arguments e
 | [05-aggregated-session](samples/05-aggregated-session) | `IMessageQueueSession`: accumulate, aggregate, flush once |
 | [06-session-flush-on-persist](samples/06-session-flush-on-persist) | Flush-on-commit: publish atomically with persistence, nothing on abort |
 | [07-testing-with-fakes](samples/07-testing-with-fakes) | Testing the same handler through the in-memory fake (`NetMessageQueue.Testing`) |
+| [08-webshop-reporting](samples/08-webshop-reporting) | ASP.NET Core shop: orders publish events, a reporting service aggregates them with a session into a report |
 
 Each sample folder has its own README with the expected output.
 

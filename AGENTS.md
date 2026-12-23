@@ -27,8 +27,8 @@ the Abstractions, Core and RabbitMQ assemblies) and `NetMessageQueue.Testing`
 ## Sample contract
 
 - Each sample is a self-contained net10.0 console (`SampleNN.csproj` + `Program.cs` + `README.md`).
-- `public static Task<int> Main(string[] args)`; running with no arguments executes the whole demo and never blocks on input.
-- Demo logic lives in `RunDemo(RabbitMqConnectionInfo? connection = null)` returning `IReadOnlyList<string>` lines; `Main` prints them. Tests assert these lines exactly — keep output deterministic (collect per-handler lines in sinks and assemble in a fixed order; pump with short per-attempt `TryHandleNext` tokens until handler flags are set).
+- `public static Task<int> Main(string[] args)`; running with no arguments executes the whole demo and never blocks on input. Sample 08 (ASP.NET Core) is the exception: no arguments hosts the shop and serves until Ctrl+C; `--demo` runs the scripted demo and exits. Its `RunDemo` still returns the tested lines.
+- Demo logic lives in `RunDemo(RabbitMqConnectionInfo? connection = null)` returning `IReadOnlyList<string>` lines; `Main` prints them. Tests assert these lines exactly — keep output deterministic (collect per-handler lines in sinks and assemble in a fixed order; publish one step at a time and confirm each expected delivery with `(await consumer.TryHandleNext()) == true` before publishing the next message — one drain per subscription queue, never timing-based pumping).
 - Standalone runs (`connection == null`) start their own RabbitMQ container via Testcontainers and parse the connection string for host/port — do not use `container.Hostname` directly (unresolvable on Windows Docker Desktop).
 - Handlers record into `List<string>` sinks or an `Action<string>` registered in DI.
 

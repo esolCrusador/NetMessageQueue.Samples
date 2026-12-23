@@ -102,19 +102,15 @@ namespace MessageQueue.Samples.Sample02
                 var notificationReceived = new List<string>();
                 var reserveReceived = new List<string>();
 
-                var auditHandler = new AuditStockHandler(auditReceived);
-                var notificationHandler = new NotificationStockHandler(notificationReceived);
-                var reserveHandler = new ReserveStockHandler(reserveReceived);
-
                 var services = new ServiceCollection();
                 services.AddLogging();
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();
                 services.AddRabbitMq("RabbitMQ");
-                services.AddSingleton<IEventMessageHandler>(auditHandler);
-                services.AddSingleton<IEventMessageHandler>(notificationHandler);
-                services.AddSingleton<ICommandMessageHandler>(reserveHandler);
+                services.AddSingleton<IEventMessageHandler>(new AuditStockHandler(auditReceived));
+                services.AddSingleton<IEventMessageHandler>(new NotificationStockHandler(notificationReceived));
+                services.AddSingleton<ICommandMessageHandler>(new ReserveStockHandler(reserveReceived));
                 await using var provider = services.BuildServiceProvider();
 
                 var consumer = provider.GetRequiredService<IMessageConsumer>();
@@ -122,17 +118,19 @@ namespace MessageQueue.Samples.Sample02
 
                 var queue = provider.GetRequiredService<IMessageQueue>();
 
-                // Events fan out: every handler registered for the type is invoked.
+                // Events fan out: every handler has its own subscription queue, so the
+                // event is delivered once per handler — confirm both deliveries.
                 lines.Add("Sending event StockReserved(SKU-1, qty=3) to RabbitMQ");
                 await queue.SendEvent(new StockReserved("SKU-1", 3));
-                await PumpUntilAsync(consumer, () => auditHandler.Received && notificationHandler.Received);
+                await HandleNextConfirmedAsync(consumer);
+                await HandleNextConfirmedAsync(consumer);
                 lines.AddRange(auditReceived);
                 lines.AddRange(notificationReceived);
 
                 // Commands are for a single handler (competing consumers share them across instances).
                 lines.Add("Sending command ReserveStock(SKU-1, qty=3) to RabbitMQ");
                 await queue.SendCommand(new ReserveStock("SKU-1", 3));
-                await PumpUntilAsync(consumer, () => reserveHandler.Received);
+                await HandleNextConfirmedAsync(consumer);
                 lines.AddRange(reserveReceived);
 
                 return lines;
@@ -167,21 +165,14 @@ namespace MessageQueue.Samples.Sample02
                 .Build();
         }
 
-        private static async Task PumpUntilAsync(IMessageConsumer consumer, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            // Each TryHandleNext gets a short token: on RabbitMQ it only completes when a
-            // message is handled successfully, so a failed delivery would otherwise burn
-            // the whole timeout budget in a single call.
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumer.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected message was not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }

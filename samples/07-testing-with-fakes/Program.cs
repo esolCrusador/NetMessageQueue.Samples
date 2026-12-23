@@ -77,13 +77,11 @@ namespace MessageQueue.Samples.Sample07
                 var consumer = provider.GetRequiredService<IMessageConsumer>();
                 await consumer.Initialize(default);
 
-                var handler = provider.GetRequiredService<OrderCreatedHandler>();
-
                 var queue = provider.GetRequiredService<IMessageQueue>();
 
                 lines.Add("Sending event OrderCreated(123) to RabbitMQ");
                 await queue.SendEvent(new OrderCreated("123"));
-                await PumpUntilAsync(consumer, () => handler.Received);
+                await HandleNextConfirmedAsync(consumer);
 
                 return lines;
             }
@@ -117,18 +115,14 @@ namespace MessageQueue.Samples.Sample07
                 .Build();
         }
 
-        private static async Task PumpUntilAsync(IMessageConsumer consumer, Func<bool> condition)
+        // Confirmed handling: after publishing, drain exactly the expected message and
+        // verify it was handled before anything else is sent. No timing-based pumping —
+        // the drain completes only on a successful handle (10s internal timeout), so
+        // the demo cannot race ahead of the broker.
+        private static async Task HandleNextConfirmedAsync(IMessageConsumer consumer)
         {
-            var deadline = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(15);
-            while (!condition() && DateTimeOffset.UtcNow < deadline)
-            {
-                using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-                await consumer.TryHandleNext(attempt.Token);
-                await Task.Delay(50);
-            }
-
-            if (!condition())
-                throw new TimeoutException("The expected message was not handled within 15 seconds.");
+            if (!await consumer.TryHandleNext())
+                throw new TimeoutException("The expected message was not handled within 10 seconds.");
         }
     }
 }
