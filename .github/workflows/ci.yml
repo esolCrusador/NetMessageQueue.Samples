@@ -16,12 +16,16 @@ jobs:
       - uses: actions/checkout@v4
 
       # Samples currently reference the library by project reference to the sibling
-      # repo, so check it out next to the samples tree. Remove once the samples
-      # switch to the published NuGet packages (2.2.1).
+      # repo, so check it out and move it next to the samples tree (checkout itself
+      # refuses paths outside the workspace). Remove once the samples switch to the
+      # published NuGet packages (2.2.1).
       - uses: actions/checkout@v4
         with:
           repository: esolCrusador/MessageQueue
-          path: ../MessageQueue
+          path: MessageQueue
+
+      - name: Move library checkout next to the samples tree
+        run: mv "$GITHUB_WORKSPACE/MessageQueue" "$GITHUB_WORKSPACE/../MessageQueue"
 
       - uses: actions/setup-dotnet@v4
         with:
