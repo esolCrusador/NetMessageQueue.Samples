@@ -1,10 +1,10 @@
-# MessageQueue.Samples
+# NetMessageQueue.Samples
 
-Runnable samples for [NetMessageQueue](https://github.com/esolCrusador/MessageQueue) — a .NET messaging library (events, commands, broadcast, aggregated-event sessions) with a RabbitMQ provider and an in-memory testing fake.
+Runnable samples for [NetMessageQueue](https://github.com/esolCrusador/NetMessageQueue) — a .NET messaging library (events, commands, broadcast, aggregated-event sessions) with a RabbitMQ provider and an in-memory testing fake.
 
 Every sample is a self-contained console program: running it with no arguments executes the whole demo and prints its output. Broker-backed samples start their own RabbitMQ container via Testcontainers, so the only prerequisites are the .NET 10 SDK and Docker.
 
-> **Current state:** samples reference the published NuGet packages pinned to version 2.2.2 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/MessageQueue) first; this repo then bumps the pinned version.
+> **Current state:** samples reference the published NuGet packages pinned to version 2.2.2 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/NetMessageQueue) first; this repo then bumps the pinned version.
 
 ## Samples
 

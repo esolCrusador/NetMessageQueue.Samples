@@ -1,4 +1,4 @@
-# MessageQueue.Samples — agent notes
+# NetMessageQueue.Samples — agent notes
 
 Runnable samples for the NetMessageQueue library (sibling repo: `D:\Public\MessageQueue`).
 
