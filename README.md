@@ -2,9 +2,9 @@
 
 Runnable samples for [NetMessageQueue](https://github.com/esolCrusador/NetMessageQueue) — a .NET messaging library (events, commands, broadcast, aggregated-event sessions) with a RabbitMQ provider and an in-memory testing fake.
 
-Every sample is a self-contained console program: running it with no arguments executes the whole demo and prints its output. Broker-backed samples start their own RabbitMQ container via Testcontainers, so the only prerequisites are the .NET 10 SDK and Docker.
+Every sample is a self-contained program: running it with no arguments executes the whole demo and prints its output (sample 08 instead hosts a web shop and serves until Ctrl+C; `--demo` runs its scripted flow). Broker-backed samples start their own RabbitMQ container via Testcontainers, so the only prerequisites are the .NET 10 SDK and Docker.
 
-> **Current state:** samples reference the published NuGet packages pinned to version 2.2.2 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/NetMessageQueue) first; this repo then bumps the pinned version.
+> **Current state:** samples reference the published NuGet packages pinned to version 2.2.4 (`NetMessageQueue.RabbitMQ` for the samples, `NetMessageQueue.Testing` additionally for the tests project), so this repo builds standalone. Library changes are made and published in the [library repo](https://github.com/esolCrusador/NetMessageQueue) first; this repo then bumps the pinned version.
 
 ## Samples
 
@@ -32,10 +32,11 @@ dotnet run --project samples/02-handler-dispatch/Sample02.csproj
 ## Run the tests
 
 ```bash
+dotnet test tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj -c Release --filter "Category=Fast"
 dotnet test tests/MessageQueue.Samples.Tests/MessageQueue.Samples.Tests.csproj -c Release --filter "Category=Slow"
 ```
 
-The tests run every sample against a shared RabbitMQ container and assert the exact output lines; one additional fact drives sample 07's handler through the testing fake without a broker.
+The Slow tests run every sample against a shared RabbitMQ container and assert the exact output lines; the Fast tests exercise samples 01, 02, 05, 06 and 07 against the in-memory testing fake, no broker needed.
 
 ## License
 

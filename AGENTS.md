@@ -5,8 +5,8 @@ Runnable samples for the NetMessageQueue library (sibling repo: `D:\Public\Messa
 ## Current phase
 
 Samples reference the published NuGet packages, pinned to an exact version:
-`NetMessageQueue.RabbitMQ` 2.2.2 for the samples, `NetMessageQueue.Testing`
-2.2.2 for the tests project (Testing depends on the bundle, so all assemblies
+`NetMessageQueue.RabbitMQ` 2.2.4 for the samples, `NetMessageQueue.Testing`
+2.2.4 for the tests project (Testing depends on the bundle, so all assemblies
 flow transitively). **Publish first, then bump**: never commit a samples change
 that references a version not yet on nuget.org — versioning and history are
 owned by the library repo, and a published version can never be replaced, only
@@ -15,11 +15,13 @@ needed.
 
 Published packages are exactly two: `NetMessageQueue.RabbitMQ` (bundle containing
 the Abstractions, Core and RabbitMQ assemblies) and `NetMessageQueue.Testing`
-(depends on the bundle). The Azure Service Bus provider is source-only in 2.2.2.
+(depends on the bundle). The Azure Service Bus provider is source-only in 2.2.4.
 
 ## Commands
 
 - Build everything: `dotnet build samples.slnx -c Release`
+- Run fast tests (testing fake, no Docker):
+  `dotnet test tests\MessageQueue.Samples.Tests\MessageQueue.Samples.Tests.csproj -c Release --filter "Category=Fast"`
 - Run all sample tests (Slow tier, includes Testcontainers RabbitMQ):
   `dotnet test tests\MessageQueue.Samples.Tests\MessageQueue.Samples.Tests.csproj -c Release --filter "Category=Slow"`
 - Run one sample: `dotnet run --project samples\01-minimal-rabbitmq\Sample01.csproj`
