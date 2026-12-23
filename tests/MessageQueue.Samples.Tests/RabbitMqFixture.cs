@@ -25,10 +25,7 @@ namespace MessageQueue.Samples.Tests
 
         public async Task InitializeAsync()
         {
-            Console.WriteLine("TEST FIXTURE: starting RabbitMQ container");
             await _container.StartAsync();
-            Console.WriteLine("TEST FIXTURE: RabbitMQ container started");
-
             var factory = new ConnectionFactory
             {
                 Uri = new Uri(_container.GetConnectionString())

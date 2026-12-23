@@ -26,7 +26,7 @@
     <ProjectReference Include="..\..\samples\06-session-flush-on-persist\Sample06.csproj" />
     <ProjectReference Include="..\..\samples\07-testing-with-fakes\Sample07.csproj" />
     <ProjectReference Include="..\..\samples\08-webshop-reporting\Sample08.csproj" />
-    <PackageReference Include="NetMessageQueue.Testing" Version="2.2.1" />
+    <PackageReference Include="NetMessageQueue.Testing" Version="2.2.2" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 

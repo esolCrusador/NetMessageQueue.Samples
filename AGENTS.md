@@ -5,8 +5,8 @@ Runnable samples for the NetMessageQueue library (sibling repo: `D:\Public\Messa
 ## Current phase
 
 Samples reference the published NuGet packages, pinned to an exact version:
-`NetMessageQueue.RabbitMQ` 2.2.1 for the samples, `NetMessageQueue.Testing`
-2.2.1 for the tests project (Testing depends on the bundle, so all assemblies
+`NetMessageQueue.RabbitMQ` 2.2.2 for the samples, `NetMessageQueue.Testing`
+2.2.2 for the tests project (Testing depends on the bundle, so all assemblies
 flow transitively). **Publish first, then bump**: never commit a samples change
 that references a version not yet on nuget.org — versioning and history are
 owned by the library repo, and a published version can never be replaced, only
@@ -15,7 +15,7 @@ needed.
 
 Published packages are exactly two: `NetMessageQueue.RabbitMQ` (bundle containing
 the Abstractions, Core and RabbitMQ assemblies) and `NetMessageQueue.Testing`
-(depends on the bundle). The Azure Service Bus provider is source-only in 2.2.1.
+(depends on the bundle). The Azure Service Bus provider is source-only in 2.2.2.
 
 ## Commands
 
