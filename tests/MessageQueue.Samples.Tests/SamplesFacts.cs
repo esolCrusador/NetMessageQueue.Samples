@@ -32,6 +32,7 @@ namespace MessageQueue.Samples.Tests
         [Fact]
         public async Task Sample01_MinimalRabbitMq()
         {
+            Console.WriteLine("TEST START: Sample01_MinimalRabbitMq");
             var lines = await Sample01Program.RunDemo(
                 new MessageQueue.Samples.Sample01.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -40,11 +41,13 @@ namespace MessageQueue.Samples.Tests
                 "Handler received event: OrderCreated(123)",
                 "Sending command PlaceOrder(123, qty=2) to RabbitMQ",
                 "Handler received command: PlaceOrder(123, qty=2)");
+            Console.WriteLine("TEST PASS: Sample01_MinimalRabbitMq");
         }
 
         [Fact]
         public async Task Sample02_HandlerDispatch()
         {
+            Console.WriteLine("TEST START: Sample02_HandlerDispatch");
             var lines = await Sample02Program.RunDemo(
                 new MessageQueue.Samples.Sample02.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -54,11 +57,13 @@ namespace MessageQueue.Samples.Tests
                 "Notification: StockReserved(SKU-1, qty=3)",
                 "Sending command ReserveStock(SKU-1, qty=3) to RabbitMQ",
                 "Reserved: ReserveStock(SKU-1, qty=3)");
+            Console.WriteLine("TEST PASS: Sample02_HandlerDispatch");
         }
 
         [Fact]
         public async Task Sample03_FailureRetry()
         {
+            Console.WriteLine("TEST START: Sample03_FailureRetry");
             var lines = await Sample03Program.RunDemo(
                 new MessageQueue.Samples.Sample03.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -69,11 +74,13 @@ namespace MessageQueue.Samples.Tests
                 "Recording handler saw PaymentProcessed(pay-1)",
                 "Flaky handler processed PaymentProcessed(pay-1) on attempt 2",
                 "On redelivery all handlers ran again: RabbitMQ republishes the whole message");
+            Console.WriteLine("TEST PASS: Sample03_FailureRetry");
         }
 
         [Fact]
         public async Task Sample04_Broadcast()
         {
+            Console.WriteLine("TEST START: Sample04_Broadcast");
             var lines = await Sample04Program.RunDemo(
                 new MessageQueue.Samples.Sample04.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -81,11 +88,13 @@ namespace MessageQueue.Samples.Tests
                 "Sending broadcast command RefreshPrice(ACME, 12.50) to RabbitMQ",
                 "Instance A handled RefreshPrice(ACME, 12.50)",
                 "Instance B handled RefreshPrice(ACME, 12.50)");
+            Console.WriteLine("TEST PASS: Sample04_Broadcast");
         }
 
         [Fact]
         public async Task Sample05_AggregatedSession()
         {
+            Console.WriteLine("TEST START: Sample05_AggregatedSession");
             var lines = await Sample05Program.RunDemo(
                 new MessageQueue.Samples.Sample05.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -95,11 +104,13 @@ namespace MessageQueue.Samples.Tests
                 "ExpireDraft command handled: draft-1",
                 "Heartbeat handler received: scheduler",
                 "Batch handler received 3 events: created, priced, published");
+            Console.WriteLine("TEST PASS: Sample05_AggregatedSession");
         }
 
         [Fact]
         public async Task Sample06_SessionFlushOnPersist()
         {
+            Console.WriteLine("TEST START: Sample06_SessionFlushOnPersist");
             var lines = await Sample06Program.RunDemo(
                 new MessageQueue.Samples.Sample06.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -112,17 +123,20 @@ namespace MessageQueue.Samples.Tests
                 "Validation failed; clearing the session instead of flushing",
                 "Nothing persisted and nothing published for the aborted unit of work",
                 "Handler still has 1 batch");
+            Console.WriteLine("TEST PASS: Sample06_SessionFlushOnPersist");
         }
 
         [Fact]
         public async Task Sample07_RabbitMq()
         {
+            Console.WriteLine("TEST START: Sample07_RabbitMq");
             var lines = await Sample07Program.RunDemo(
                 new MessageQueue.Samples.Sample07.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
             lines.Should().Equal(
                 "Sending event OrderCreated(123) to RabbitMQ",
                 "Handler received event: OrderCreated(123)");
+            Console.WriteLine("TEST PASS: Sample07_RabbitMq");
         }
 
         // Hosts the ASP.NET Core shop, places orders over HTTP, then flushes the
@@ -130,6 +144,7 @@ namespace MessageQueue.Samples.Tests
         [Fact]
         public async Task Sample08_WebShopReporting()
         {
+            Console.WriteLine("TEST START: Sample08_WebShopReporting");
             var lines = await Sample08Program.RunDemo(
                 new MessageQueue.Samples.Sample08.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"));
 
@@ -138,6 +153,7 @@ namespace MessageQueue.Samples.Tests
                 "Order #2: 1 x Gadget = $25.00",
                 "Order #3: 1 x Widget = $10.00",
                 "Report: 3 orders, $55.00 total (3 x Widget, 1 x Gadget)");
+            Console.WriteLine("TEST PASS: Sample08_WebShopReporting");
         }
 
         // The reporting buffer with exactly one order: a session flush would
@@ -146,6 +162,7 @@ namespace MessageQueue.Samples.Tests
         [Fact]
         public async Task Sample08_SingleOrderReport()
         {
+            Console.WriteLine("TEST START: Sample08_SingleOrderReport");
             await using var app = Sample08Program.CreateApp(
                 new MessageQueue.Samples.Sample08.RabbitMqConnectionInfo(_fixture.Host, _fixture.Port, _fixture.User, _fixture.Password, "/"),
                 _ => { });
@@ -175,6 +192,7 @@ namespace MessageQueue.Samples.Tests
                     await Task.Delay(50);
 
                 store.Get().Text.Should().Be("Report: 1 orders, $25.00 total (1 x Gadget)");
+                Console.WriteLine("TEST PASS: Sample08_SingleOrderReport");
             }
             finally
             {
