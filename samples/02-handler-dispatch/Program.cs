@@ -103,7 +103,7 @@ namespace MessageQueue.Samples.Sample02
                 var reserveReceived = new List<string>();
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();

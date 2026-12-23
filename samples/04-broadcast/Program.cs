@@ -110,7 +110,7 @@ namespace MessageQueue.Samples.Sample04
             RefreshPriceHandler handler)
         {
             var services = new ServiceCollection();
-            services.AddLogging();
+            services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
             services.AddSingleton<IConfiguration>(CreateConfiguration(connection, instanceId));
             services.SuppressContinuousPolling();
             services.AddMessageQueue();

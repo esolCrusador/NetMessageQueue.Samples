@@ -126,7 +126,7 @@ namespace MessageQueue.Samples.Sample05
                 var expireHandler = new ExpireDraftHandler(expireReceived);
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 services.AddMessageQueue();

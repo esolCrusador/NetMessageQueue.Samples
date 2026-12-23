@@ -86,7 +86,7 @@ namespace MessageQueue.Samples.Sample03
                 var flakyHandler = new FlakyHandler(Log);
 
                 var services = new ServiceCollection();
-                services.AddLogging();
+                services.AddLogging(b => b.AddConsole().SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning));
                 services.AddSingleton<IConfiguration>(CreateConfiguration(connection));
                 services.SuppressContinuousPolling();
                 // A failed message is redelivered after AckTimeout (30s by default);
