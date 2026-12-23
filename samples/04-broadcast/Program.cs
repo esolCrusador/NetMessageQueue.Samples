@@ -72,23 +72,29 @@ namespace MessageQueue.Samples.Sample04
 
                 await using var providerA = await CreateInstanceProviderAsync(connection, "instance-a", handlerA);
                 await using var providerB = await CreateInstanceProviderAsync(connection, "instance-b", handlerB);
+                Console.WriteLine("S04 MARKER: providers initialized");
 
                 var consumerA = providerA.GetRequiredService<IMessageConsumer>();
                 var consumerB = providerB.GetRequiredService<IMessageConsumer>();
                 var queue = providerA.GetRequiredService<IMessageQueue>();
 
                 lines.Add("Sending broadcast command RefreshPrice(ACME, 12.50) to RabbitMQ");
+                Console.WriteLine("S04 MARKER: sending broadcast command");
                 await queue.SendCommand(new RefreshPrice("ACME", 12.50m));
+                Console.WriteLine("S04 MARKER: broadcast command sent, draining A");
 
                 // Confirm handling on each instance before reading their state.
                 await HandleNextConfirmedAsync(consumerA);
+                Console.WriteLine("S04 MARKER: drain A done, draining B");
                 await HandleNextConfirmedAsync(consumerB);
+                Console.WriteLine("S04 MARKER: drain B done");
 
                 foreach (var line in receivedByA)
                     lines.Add($"Instance A {line}");
                 foreach (var line in receivedByB)
                     lines.Add($"Instance B {line}");
 
+                Console.WriteLine("S04 MARKER: returning lines (provider disposal next)");
                 return lines;
             }
             finally
